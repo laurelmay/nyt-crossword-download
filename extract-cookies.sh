@@ -18,4 +18,4 @@ echo "# http://curl.haxx.se/rfc/cookie_spec.html"
 echo "# This is a generated file!  Do not edit."
 echo ""
 
-sqlite3 "$1" < ./query.sql
+sqlite3 "$1" < "$(dirname "$0")/query.sql"
