@@ -46,9 +46,7 @@ class DownloadedPuzzle:
 
 
 class MissingCookieError(Exception):
-    def __init__(self):
-        super().__init__()
-
+    pass
 
 class InvalidDocumentError(Exception):
     def __init__(self, requested_type: str, url: str):
