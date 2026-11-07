@@ -343,7 +343,7 @@ def main(
             file=sys.stderr,
         )
         print("directory.", file=sys.stderr)
-        return
+        sys.exit(1)
 
     puzzle_date = determine_date(requested_date)
 
@@ -374,7 +374,7 @@ def main(
             "to report this. Please include the puzzle date that you requested.",
             file=sys.stderr,
         )
-        return
+        sys.exit(1)
     except FailedToListPuzzlesError as e:
         print(
             f"There was an error when trying to get the puzzle for {e.date}. This can be caused",
@@ -393,7 +393,7 @@ def main(
             file=sys.stderr,
         )
         print("necessary cookies", file=sys.stderr)
-        return
+        sys.exit(1)
     except InvalidDocumentError as e:
         print(
             f"A valid PDF was not returned when making a request for the {e.requested_type}. This can be",
