@@ -259,7 +259,7 @@ def print_file(path: os.PathLike) -> None:
 @click.option(
     "--out-dir",
     "-o",
-    type=click.Path(exists=False, file_okay=False),
+    type=click.Path(exists=False, file_okay=False, path_type=Path),
     default="out",
     show_default=True,
     help="The directory where the output PDFs should be placed",
