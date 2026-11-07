@@ -84,7 +84,7 @@ def looks_like_pdf(content: bytes) -> bool:
 
 def is_valid_pdf_response(response: requests.Response) -> bool:
     LOGGER.debug(
-        "Checking if PDF: [status=%s,contentType=%s,initialBytes=%s",
+        "Checking if PDF: [status=%s,contentType=%s,initialBytes=%s]",
         response.status_code,
         response.headers["Content-Type"],
         response.content[0:5],
@@ -213,9 +213,10 @@ def print_file(path: os.PathLike) -> None:
     else:
         try:
             LOGGER.debug("Attempting to print via lp [path=%s]", path)
-            result = subprocess.run(["lp", str(path)], capture_output=True)
+            result = subprocess.run(["lp", str(path)], capture_output=True, text=True)
             print(result.stdout)
-        except subprocess.SubprocessError as e:
+        except (subprocess.SubprocessError, OSError) as e:
+            print("Printing failed", file=sys.stderr)
             print(str(e), file=sys.stderr)
 
 
@@ -345,7 +346,7 @@ def main(
             file=sys.stderr,
         )
         print(
-            "at https://github.com/laurelmay/nyt-puzzle/nyt-crossword-download/issues/new",
+            "at https://github.com/laurelmay/nyt-crossword-download/issues/new",
             file=sys.stderr,
         )
         print(
@@ -372,9 +373,9 @@ def main(
         )
         print("necessary cookies", file=sys.stderr)
         return
-    except InvalidDocumentError:
+    except InvalidDocumentError as e:
         print(
-            "A valid PDF was not returned when making a request for the puzzle. This can be",
+            f"A valid PDF was not returned when making a request for the {e.requested_type}. This can be",
             file=sys.stderr,
         )
         print(
