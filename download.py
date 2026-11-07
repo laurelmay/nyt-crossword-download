@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import date
 from http.cookiejar import MozillaCookieJar
 from pathlib import Path
-from typing import Never, TypedDict
+from typing import TypedDict
 
 import click
 import requests
@@ -71,7 +71,7 @@ class TooManyPuzzlesError(Exception):
         )
 
 
-def assert_required_cookie_present(jar: MozillaCookieJar) -> None | Never:
+def assert_required_cookie_present(jar: MozillaCookieJar) -> None:
     for cookie in jar:
         if cookie.name in REQUIRED_COOKIES and cookie.domain.endswith("nytimes.com"):
             return
