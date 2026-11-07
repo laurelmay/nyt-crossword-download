@@ -216,8 +216,16 @@ def print_file(path: os.PathLike) -> None:
     else:
         try:
             LOGGER.debug("Attempting to print via lp [path=%s]", path)
-            result = subprocess.run(["lp", str(path)], capture_output=True, text=True)
-            print(result.stdout)
+            result = subprocess.run(
+                ["lp", str(path)], capture_output=True, text=True, check=True
+            )
+            print(result.stdout, end="")
+        except subprocess.CalledProcessError as e:
+            print(
+                f"Printing failed (lp exited with status {e.returncode})",
+                file=sys.stderr,
+            )
+            print(e.stderr, end="", file=sys.stderr)
         except (subprocess.SubprocessError, OSError) as e:
             print("Printing failed", file=sys.stderr)
             print(str(e), file=sys.stderr)
