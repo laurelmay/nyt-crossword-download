@@ -414,7 +414,7 @@ def main(
     if do_print:
         print(f"Sending {puzzle_filename} to default printer")
         print_file(puzzle_filename)
-        if solution:
+        if solution and files.solution:
             print(f"Sending {soln_filename} to default printer")
             print_file(soln_filename)
 
