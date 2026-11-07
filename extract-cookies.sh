@@ -8,7 +8,7 @@ fi
 if [ -z "$1" ]; then
   >&2 echo "!!! A cookies.sqlite file must be provided"
   >&2 echo "Usage: $0 FILE"
-  exit
+  exit 1
 fi
 
 # This roughly matches the header for these files that is
