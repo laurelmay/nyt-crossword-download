@@ -412,7 +412,15 @@ def main(
             file=sys.stderr,
         )
         print("cookies.", file=sys.stderr)
-        return
+        sys.exit(1)
+    except requests.RequestException as e:
+        print(
+            "The request to the NYT site failed. Please check your network connection and",
+            file=sys.stderr,
+        )
+        print("try again.", file=sys.stderr)
+        print(str(e), file=sys.stderr)
+        sys.exit(1)
 
     os.makedirs(out_dir, exist_ok=True)
 
