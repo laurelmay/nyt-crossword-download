@@ -136,7 +136,7 @@ def download(
     puzzle_url = f"{PUZZLE_BASE_URL}/{puzzle_id}.pdf"
     soln_url = f"{PUZZLE_BASE_URL}/{puzzle_id}.ans.pdf"
 
-    # Variations of the puzzle (left-handed or large-print) are retrieved via
+    # Variations of the puzzle (left-handed, large-print, etc) are retrieved via
     # URL query string parameters. These do not apply to the solution PDF.
     params = {
         # "southpaw" is the parameter name the API uses for left-handed puzzles
