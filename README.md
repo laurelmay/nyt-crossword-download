@@ -51,7 +51,7 @@ You can then run the script as `./download.py`. Several command line flags are s
 - `--cookies`, `-b` - The path to the cookie file (defaults to `./cookies.txt`)
 - `--verbose`, `-v` - Enable verbose logging
 
-So for example, to automatically print the left-handed variant of the July 14, 2022
+So for example, to automatically print the left-handed variant of the July 24, 2022
 puzzle and download to `puzzles/`:
 
 ```bash
