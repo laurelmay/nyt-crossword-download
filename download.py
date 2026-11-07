@@ -17,6 +17,7 @@ import requests
 PUZZLE_DETAILS_API_BASE_URL = "https://www.nytimes.com/svc/crosswords/v6/puzzle/daily/"
 PUZZLE_BASE_URL = "https://www.nytimes.com/svc/crosswords/v2/puzzle"
 REQUIRED_COOKIES = ["NYT-S", "SIDNY"]
+USER_AGENT = "nyt-crossword-download (+https://git.sr.ht/~laurelmay/nyt-crossword-download)"
 
 LOGGER = logging.getLogger(__name__)
 
@@ -339,6 +340,7 @@ def main(
 
     session = requests.Session()
     session.cookies = jar  # type: ignore
+    session.headers["User-Agent"] = USER_AGENT
 
     try:
         puzzle_id = get_puzzle_id(session, puzzle_date)
