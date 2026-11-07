@@ -235,6 +235,7 @@ def print_file(path: os.PathLike) -> None:
 @click.option(
     "--date",
     "-d",
+    "requested_date",
     type=click.DateTime(formats=["%Y-%m-%d"]),
     required=False,
     help="The date of the puzzle to fetch (defaults to today's puzzle)",
@@ -295,7 +296,7 @@ def print_file(path: os.PathLike) -> None:
     help="Enable verbose logging",
 )
 def main(
-    date: datetime.datetime | None,
+    requested_date: datetime.datetime | None,
     large_print: bool,
     left_handed: bool,
     ink_saver: bool,
@@ -344,7 +345,7 @@ def main(
         print("directory.", file=sys.stderr)
         return
 
-    puzzle_date = determine_date(date)
+    puzzle_date = determine_date(requested_date)
 
     session = requests.Session()
     session.cookies = jar  # type: ignore
