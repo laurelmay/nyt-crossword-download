@@ -86,12 +86,12 @@ def is_valid_pdf_response(response: requests.Response) -> bool:
     LOGGER.debug(
         "Checking if PDF: [status=%s,contentType=%s,initialBytes=%s]",
         response.status_code,
-        response.headers["Content-Type"],
+        repr(response.headers.get("Content-Type")),
         response.content[0:5],
     )
     return (
         response.ok
-        and response.headers["Content-Type"].startswith("application/pdf")
+        and response.headers.get("Content-Type", "").startswith("application/pdf")
         and looks_like_pdf(response.content)
     )
 
@@ -113,7 +113,7 @@ def get_puzzle_id(session: requests.Session, desired_date: str | None) -> int:
     if response.status_code > 299:
         raise FailedToListPuzzlesError(puzzle_date)
     data: PuzzlesApiResponse = response.json()
-    if data["status"] != "OK" or not data.get("results", None):
+    if data.get("status") != "OK" or not data.get("results"):
         raise FailedToListPuzzlesError(puzzle_date)
     puzzles = [
         puzzle for puzzle in data["results"] if puzzle["print_date"] == puzzle_date
