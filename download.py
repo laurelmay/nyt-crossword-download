@@ -14,7 +14,7 @@ from typing import TypedDict
 import click
 import requests
 
-PUZZLES_API_URL = "https://www.nytimes.com/svc/crosswords/v3/puzzles.json"
+PUZZLE_DETAILS_API_BASE_URL = "https://www.nytimes.com/svc/crosswords/v6/puzzle/daily/"
 PUZZLE_BASE_URL = "https://www.nytimes.com/svc/crosswords/v2/puzzle"
 REQUIRED_COOKIES = ["NYT-S", "SIDNY"]
 
@@ -35,9 +35,19 @@ class Puzzle(TypedDict):
     star: str | None
 
 
-class PuzzlesApiResponse(TypedDict):
-    status: str
-    results: list[Puzzle]
+class RelatedContent(TypedDict):
+    text: str
+    url: str
+
+
+class PuzzleApiResponse(TypedDict):
+    constructors: list[str]
+    copyright: str
+    editor: str
+    id: int
+    lastUpdated: str
+    publicationDate: str
+    relatedContent: RelatedContent
 
 
 @dataclass
@@ -48,6 +58,7 @@ class DownloadedPuzzle:
 
 class MissingCookieError(Exception):
     pass
+
 
 class InvalidDocumentError(Exception):
     def __init__(self, requested_type: str, url: str):
@@ -103,27 +114,16 @@ def determine_date(puzzle_date: datetime.datetime | None) -> str:
 
 
 def get_puzzle_id(session: requests.Session, puzzle_date: str) -> int:
-    params = {
-        "date_start": puzzle_date,
-        "date_end": puzzle_date,
-        "puzzle_type": "daily",
-    }
-
-    response = session.get(PUZZLES_API_URL, timeout=5, params=params)
+    request_path = f"{PUZZLE_DETAILS_API_BASE_URL}{puzzle_date}.json"
+    response = session.get(request_path, timeout=5)
     if response.status_code > 299:
         raise FailedToListPuzzlesError(puzzle_date)
-    data: PuzzlesApiResponse = response.json()
-    if data.get("status") != "OK" or not data.get("results"):
-        raise FailedToListPuzzlesError(puzzle_date)
-    puzzles = [
-        puzzle for puzzle in data["results"] if puzzle["print_date"] == puzzle_date
-    ]
-    if not puzzles:
-        raise FailedToListPuzzlesError(puzzle_date)
-    if len(puzzles) != 1:
-        raise TooManyPuzzlesError(puzzle_date, len(puzzles))
-    return puzzles[0]["puzzle_id"]
+    try:
+        data: PuzzleApiResponse = response.json()
+    except requests.JSONDecodeError:
+        raise FailedToListPuzzlesError(puzzle_date) from None
 
+    return data.get("id")
 
 def download(
     session: requests.Session,
