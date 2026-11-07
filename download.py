@@ -6,7 +6,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import date
-from http.cookiejar import MozillaCookieJar
+from http.cookiejar import LoadError, MozillaCookieJar
 from pathlib import Path
 from typing import TypedDict
 
@@ -302,7 +302,14 @@ def main(
 
     LOGGER.debug("Loading Mozilla cookie jar from %s", cookies)
     jar = MozillaCookieJar(cookies)
-    jar.load()
+
+    try:
+        jar.load()
+    except LoadError as e:
+        print(f"Failed to load cookies from jar {cookies}", file=sys.stderr)
+        print(str(e), file=sys.stderr)
+        sys.exit(1)
+
     LOGGER.debug(
         "Cookies loaded from jar [path=%s,cookies=%s]",
         cookies,
