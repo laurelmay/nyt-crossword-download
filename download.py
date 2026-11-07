@@ -109,7 +109,7 @@ def get_puzzle_id(session: requests.Session, desired_date: str | None) -> int:
         "puzzle_type": "daily",
     }
 
-    response = session.get(PUZZLES_API_URL, params=params)
+    response = session.get(PUZZLES_API_URL, timeout=5, params=params)
     if response.status_code > 299:
         raise FailedToListPuzzlesError(puzzle_date)
     data: PuzzlesApiResponse = response.json()
@@ -151,14 +151,14 @@ def download(
     LOGGER.debug(
         "Requesting puzzle with parameters [url=%s,params=%s]", puzzle_url, params
     )
-    puzzle_response = session.get(puzzle_url, params=params)
+    puzzle_response = session.get(puzzle_url, timeout=5, params=params)
     if not is_valid_pdf_response(puzzle_response):
         raise InvalidDocumentError("puzzle", puzzle_url)
     puzzle_content = puzzle_response.content
 
     if solution:
         LOGGER.debug("Requesting solution with parameters [url=%s]", soln_url)
-        solution_response = session.get(soln_url)
+        solution_response = session.get(soln_url, timeout=5)
         if not is_valid_pdf_response(solution_response):
             raise InvalidDocumentError("solution", soln_url)
         solution_content = solution_response.content
