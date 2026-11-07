@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import datetime
 import logging
 import os
 import subprocess
@@ -96,13 +97,12 @@ def is_valid_pdf_response(response: requests.Response) -> bool:
     )
 
 
-def determine_date(puzzle_date: str | None) -> str:
-    base = date.fromisoformat(puzzle_date) if puzzle_date else date.today()
+def determine_date(puzzle_date: datetime.datetime | None) -> str:
+    base = puzzle_date.date() if puzzle_date else date.today()
     return base.isoformat()
 
 
-def get_puzzle_id(session: requests.Session, desired_date: str | None) -> int:
-    puzzle_date = determine_date(desired_date)
+def get_puzzle_id(session: requests.Session, puzzle_date: str) -> int:
     params = {
         "date_start": puzzle_date,
         "date_end": puzzle_date,
@@ -224,8 +224,7 @@ def print_file(path: os.PathLike) -> None:
 @click.option(
     "--date",
     "-d",
-    "puzzle_date",
-    type=click.STRING,
+    type=click.DateTime(formats=["%Y-%m-%d"]),
     required=False,
     help="The date of the puzzle to fetch (defaults to today's puzzle)",
 )
@@ -285,7 +284,7 @@ def print_file(path: os.PathLike) -> None:
     help="Enable verbose logging",
 )
 def main(
-    puzzle_date: str | None,
+    date: datetime.datetime | None,
     large_print: bool,
     left_handed: bool,
     ink_saver: bool,
@@ -333,6 +332,8 @@ def main(
         )
         print("directory.", file=sys.stderr)
         return
+
+    puzzle_date = determine_date(date)
 
     session = requests.Session()
     session.cookies = jar  # type: ignore
@@ -400,11 +401,10 @@ def main(
         print("cookies.", file=sys.stderr)
         return
 
-    if not os.path.exists(out_dir):
-        os.makedirs(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
 
-    puzzle_filename = Path(out_dir, f"{determine_date(puzzle_date)}.pdf")
-    soln_filename = Path(out_dir, f"{determine_date(puzzle_date)}.soln.pdf")
+    puzzle_filename = Path(out_dir, f"{puzzle_date}.pdf")
+    soln_filename = Path(out_dir, f"{puzzle_date}.soln.pdf")
     write_pdf(files.puzzle, puzzle_filename)
     if solution and files.solution:
         write_pdf(files.solution, soln_filename)
