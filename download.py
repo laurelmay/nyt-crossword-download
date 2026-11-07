@@ -118,6 +118,8 @@ def get_puzzle_id(session: requests.Session, puzzle_date: str) -> int:
     puzzles = [
         puzzle for puzzle in data["results"] if puzzle["print_date"] == puzzle_date
     ]
+    if not puzzles:
+        raise FailedToListPuzzlesError(puzzle_date)
     if len(puzzles) != 1:
         raise TooManyPuzzlesError(puzzle_date, len(puzzles))
     return puzzles[0]["puzzle_id"]
