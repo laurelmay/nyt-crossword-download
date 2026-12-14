@@ -13,30 +13,16 @@ from typing import Never, TypedDict
 import click
 import requests
 
-PUZZLES_API_URL = "https://www.nytimes.com/svc/crosswords/v3/puzzles.json"
+PUZZLE_INFO_BASE_URL = "https://www.nytimes.com/svc/crosswords/v6/puzzle/daily"
 PUZZLE_BASE_URL = "https://www.nytimes.com/svc/crosswords/v2/puzzle"
 REQUIRED_COOKIES = ["NYT-S", "SIDNY"]
 
 LOGGER = logging.getLogger(__name__)
 
 
-class Puzzle(TypedDict):
-    author: str
-    editor: str
-    format_type: str
-    print_date: str
-    publish_type: str
-    puzzle_id: int
-    title: str
-    version: int
-    percent_filled: int
-    solved: bool
-    star: str | None
-
-
-class PuzzlesApiResponse(TypedDict):
-    status: str
-    results: list[Puzzle]
+class PuzzleInfo(TypedDict):
+    id: int
+    publicationDate: str
 
 
 @dataclass
@@ -62,15 +48,6 @@ class FailedToListPuzzlesError(Exception):
     def __init__(self, date: str):
         self.date = date
         super().__init__(f"Listing puzzles for {date} failed")
-
-
-class TooManyPuzzlesError(Exception):
-    def __init__(self, date: str, count: int):
-        self.date = date
-        self.count = count
-        super().__init__(
-            f"Exactly 1 puzzle is expected but {count} were returned for {date}"
-        )
 
 
 def assert_required_cookie_present(jar: MozillaCookieJar) -> None | Never:
@@ -105,24 +82,14 @@ def determine_date(puzzle_date: str | None) -> str:
 
 def get_puzzle_id(session: requests.Session, desired_date: str | None) -> int:
     puzzle_date = determine_date(desired_date)
-    params = {
-        "date_start": puzzle_date,
-        "date_end": puzzle_date,
-        "puzzle_type": "daily",
-    }
 
-    response = session.get(PUZZLES_API_URL, params=params)
+    response = session.get(f"{PUZZLE_INFO_BASE_URL}/{puzzle_date}.json")
     if response.status_code > 299:
         raise FailedToListPuzzlesError(puzzle_date)
-    data: PuzzlesApiResponse = response.json()
-    if data["status"] != "OK" or not data.get("results", None):
+    puzzle: PuzzleInfo = response.json()
+    if puzzle.get("publicationDate") != puzzle_date or "id" not in puzzle:
         raise FailedToListPuzzlesError(puzzle_date)
-    puzzles = [
-        puzzle for puzzle in data["results"] if puzzle["print_date"] == puzzle_date
-    ]
-    if len(puzzles) != 1:
-        raise TooManyPuzzlesError(puzzle_date, len(puzzles))
-    return puzzles[0]["puzzle_id"]
+    return puzzle["id"]
 
 
 def download(
@@ -337,24 +304,6 @@ def main(
         files = download(
             session, puzzle_id, large_print, left_handed, ink_saver, solution
         )
-    except TooManyPuzzlesError as e:
-        print(
-            "Typically when requesting puzzles for a date, only one puzzle will be returned;",
-            file=sys.stderr,
-        )
-        print(
-            f"however, in this case, {e.count} were returned for {e.date}. You can open an issue",
-            file=sys.stderr,
-        )
-        print(
-            "at https://github.com/laurelmay/nyt-puzzle/nyt-crossword-download/issues/new",
-            file=sys.stderr,
-        )
-        print(
-            "to report this. Please include the puzzle date that you requested.",
-            file=sys.stderr,
-        )
-        return
     except FailedToListPuzzlesError as e:
         print(
             f"There was an error when trying to get the puzzle for {e.date}. This can be caused",
