@@ -1,5 +1,11 @@
 # NYT Crossword Downloader
 
+> [!NOTE]
+> On December 14, 2026, a force-push was intentionally done to this repository
+> to overwrite the history of some old commit to correct authorship data. The
+> tag `before-history-fix` retains a snapshot of the repository as it existed
+> at that time.
+
 This tool supports downloading (and automatically printing) the NYT crossword
 puzzle. Using this script requires a valid login session for the NYT site. You
 will need to provide your cookies for `nytimes.com` in the
