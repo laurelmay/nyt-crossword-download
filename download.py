@@ -17,7 +17,7 @@ import requests
 PUZZLE_DETAILS_API_BASE_URL = "https://www.nytimes.com/svc/crosswords/v6/puzzle/daily/"
 PUZZLE_BASE_URL = "https://www.nytimes.com/svc/crosswords/v2/puzzle"
 REQUIRED_COOKIES = ["NYT-S", "SIDNY"]
-USER_AGENT = "nyt-crossword-download (+https://git.sr.ht/~laurelmay/nyt-crossword-download)"
+USER_AGENT = "nyt-crossword-download (+https://github.com/laurelmay/nyt-crossword-download)"
 
 LOGGER = logging.getLogger(__name__)
 
